@@ -4,6 +4,7 @@
     },
     "directories": {
         "assets/minecraft/sounds/records/": "sounds/music/game/records/",
-        "assets/minecraft/textures/item/": "textures/items/"
+        "assets/vaojincraft/textures/item/": "textures/items/vaojincraft/",
+        "assets/vaojincraft/sounds/": "sounds/vaojincraft/"
     }
 }

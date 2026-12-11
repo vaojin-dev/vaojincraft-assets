@@ -31,4 +31,14 @@ def run(config, paths):
     os.rename(zip_path, mcpack_path)
     print(f"Created: {bedrock_file_name}.mcpack")
 
+    # The servers' Dockerfiles download these and unzip them into their root
+    server_dir = paths["server_dir"]
+    for server in ("paper", "geyser"):
+        source = os.path.join(server_dir, server)
+        if not os.path.isdir(source):
+            continue
+        name = f"VaojinCraft-{server.capitalize()}-{pack_version}"
+        shutil.make_archive(os.path.join(dist_dir, name), "zip", source)
+        print(f"Created: {name}.zip")
+
     print("Packaging completed.\n")

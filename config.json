@@ -1,7 +1,8 @@
 {
-    "pack_version": "1.0.3",
+    "pack_version": "1.0.4",
     "global_excludes": [
         "LICENSE",
+        "CREDITS.txt",
         "mojang.md"
     ],
     "java": {

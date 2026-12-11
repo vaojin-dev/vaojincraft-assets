@@ -1,0 +1,78 @@
+{
+    "format_version": 2,
+    "items": {
+        "minecraft:paper": [
+            {
+                "type": "definition",
+                "model": "vaojincraft:xmas2025/snowman_globe",
+                "bedrock_identifier": "vaojincraft:xmas2025_snowman_globe",
+                "display_name": "Snowman Globe",
+                "bedrock_options": {
+                    "icon": "vaojincraft_xmas2025_snowman_globe",
+                    "creative_category": "items"
+                },
+                "components": {
+                    "minecraft:max_stack_size": 1
+                }
+            },
+            {
+                "type": "definition",
+                "model": "vaojincraft:xmas2026/olive",
+                "bedrock_identifier": "vaojincraft:xmas2026_olive",
+                "display_name": "Olive",
+                "bedrock_options": {
+                    "icon": "vaojincraft_xmas2026_olive",
+                    "creative_category": "items"
+                }
+            },
+            {
+                "type": "definition",
+                "model": "vaojincraft:xmas2026/candy",
+                "bedrock_identifier": "vaojincraft:xmas2026_candy",
+                "display_name": "Candy",
+                "bedrock_options": {
+                    "icon": "vaojincraft_xmas2026_candy",
+                    "creative_category": "items"
+                }
+            },
+            {
+                "type": "definition",
+                "model": "vaojincraft:xmas2026/olive_cane",
+                "bedrock_identifier": "vaojincraft:xmas2026_olive_cane",
+                "display_name": "Olive Cane",
+                "bedrock_options": {
+                    "icon": "vaojincraft_xmas2026_olive_cane",
+                    "creative_category": "items"
+                },
+                "components": {
+                    "minecraft:max_stack_size": 1
+                }
+            },
+            {
+                "type": "definition",
+                "model": "vaojincraft:xmas2026/sticky_olive_cane",
+                "bedrock_identifier": "vaojincraft:xmas2026_sticky_olive_cane",
+                "display_name": "Sticky Olive Cane",
+                "bedrock_options": {
+                    "icon": "vaojincraft_xmas2026_sticky_olive_cane",
+                    "creative_category": "items"
+                },
+                "components": {
+                    "minecraft:max_stack_size": 1
+                }
+            }
+        ],
+        "minecraft:wheat_seeds": [
+            {
+                "type": "definition",
+                "model": "vaojincraft:xmas2026/olive_seed",
+                "bedrock_identifier": "vaojincraft:xmas2026_olive_seed",
+                "display_name": "Olive Seed",
+                "bedrock_options": {
+                    "icon": "vaojincraft_xmas2026_olive_seed",
+                    "creative_category": "items"
+                }
+            }
+        ]
+    }
+}

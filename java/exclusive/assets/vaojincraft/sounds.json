@@ -1,0 +1,43 @@
+{
+    "xmas2026.quest_step": {
+        "sounds": [
+            "vaojincraft:xmas2026/quest_step"
+        ],
+        "bedrock_3d": false
+    },
+    "xmas2026.stage_title": {
+        "sounds": [
+            "vaojincraft:xmas2026/stage_title"
+        ],
+        "bedrock_3d": false
+    },
+    "xmas2026.quest_done": {
+        "sounds": [
+            {
+                "name": "vaojincraft:xmas2026/quest_done",
+                "stream": true
+            }
+        ],
+        "bedrock_3d": false
+    },
+    "xmas2026.knight_death": {
+        "sounds": [
+            "vaojincraft:xmas2026/knight_death"
+        ]
+    },
+    "xmas2026.shade_music": {
+        "sounds": [
+            {
+                "name": "vaojincraft:xmas2026/shade_music",
+                "stream": true
+            }
+        ],
+        "bedrock_3d": false
+    },
+    "xmas2026.nomine_patris": {
+        "sounds": [
+            "vaojincraft:xmas2026/nomine_patris"
+        ],
+        "bedrock_3d": false
+    }
+}

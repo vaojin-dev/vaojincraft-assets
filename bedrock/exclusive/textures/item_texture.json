@@ -2,8 +2,23 @@
     "resource_pack_name": "VaojinCraft",
     "texture_name": "atlas.items",
     "texture_data": {
-        "snowman_globe": {
-            "textures": "textures/items/snowman_globe"
+        "vaojincraft_xmas2025_snowman_globe": {
+            "textures": "textures/items/vaojincraft/xmas2025/snowman_globe"
+        },
+        "vaojincraft_xmas2026_olive": {
+            "textures": "textures/items/vaojincraft/xmas2026/olive"
+        },
+        "vaojincraft_xmas2026_candy": {
+            "textures": "textures/items/vaojincraft/xmas2026/candy"
+        },
+        "vaojincraft_xmas2026_olive_cane": {
+            "textures": "textures/items/vaojincraft/xmas2026/olive_cane"
+        },
+        "vaojincraft_xmas2026_olive_seed": {
+            "textures": "textures/items/vaojincraft/xmas2026/olive_seed"
+        },
+        "vaojincraft_xmas2026_sticky_olive_cane": {
+            "textures": "textures/items/vaojincraft/xmas2026/sticky_olive_cane"
         }
     }
 }

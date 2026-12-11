@@ -1,0 +1,11 @@
+Sounds (commons/assets/vaojincraft/sounds/)
+xmas2026/knight_death.ogg - Hero Damage (Hollow Knight, © Team Cherry) [Trimmed]
+xmas2026/quest_step.ogg - Secret Discovered Temp (Hollow Knight, © Team Cherry) [Trimmed]
+xmas2026/stage_title.ogg - Dream Ghost Appear (Hollow Knight, © Team Cherry)
+xmas2026/quest_done.ogg - Boss Defeat (Hollow Knight, © Team Cherry) [Trimmed]
+xmas2026/shade_music.ogg - Hollow Shade Music (Hollow Knight, © Team Cherry) [Extended]
+
+Music Discs (commons/assets/minecraft/sounds/records/)
+13.ogg - Die Grubertaler - Dem Land Tirol die Treue (Florian Pedarnig, Josef Pedarnig)
+cat.ogg - Sepp Messner Windschnur - Beppo del Trentin
+precipice.ogg - Betobahia - Viva la FIGA (Inno dell'amore)

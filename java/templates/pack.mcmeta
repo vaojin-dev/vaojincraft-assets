@@ -9,8 +9,6 @@
 
       { "text": "IP: ", "color": "gray", "bold": false},
       { "text": "play.vaojin.com", "color": "white", "bold": false}
-    ],
-    "min_format": 75,
-    "max_format": 84
+    ]
   }
 }

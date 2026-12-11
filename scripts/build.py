@@ -3,7 +3,7 @@ import sys
 import shutil
 
 from core import config_loader
-from modules import dependencies, mapper, lang_gen, glyph_gen, manifest, packager
+from modules import dependencies, mapper, lang_gen, glyph_gen, sound_gen, manifest, packager
 
 def main():
     print("Starting VaojinCraft Pack Build Process...\n")
@@ -20,7 +20,8 @@ def main():
         "bedrock_exclusive": "../bedrock/exclusive",
         "mappings_dir": "mappings",
         "java_dist": "../dist/java",
-        "bedrock_dist": "../dist/bedrock"
+        "bedrock_dist": "../dist/bedrock",
+        "server_dir": "../server"
     }
 
     config_path = "../config.json"
@@ -45,6 +46,8 @@ def main():
         lang_gen.run(config, paths)
         
         glyph_gen.run(config, paths)
+
+        sound_gen.run(config, paths)
         
         manifest.run(config, paths)
         

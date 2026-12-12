@@ -2,7 +2,7 @@ import os
 import sys
 import shutil
 
-from core import config_loader
+from core import config_loader, version
 from modules import dependencies, mapper, lang_gen, glyph_gen, sound_gen, manifest, packager
 
 def main():
@@ -30,6 +30,13 @@ def main():
     except FileNotFoundError as e:
         print(e)
         sys.exit(1)
+
+    try:
+        config["pack_version"], config["bedrock_version"] = version.resolve()
+    except ValueError as e:
+        print(e)
+        sys.exit(1)
+    print(f"Pack version: {config['pack_version']} (Bedrock {config['bedrock_version']})\n")
 
     dist_dir = "../dist"
     print("Cleaning up old distribution folder...")

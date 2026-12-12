@@ -25,8 +25,11 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
+      # A tag vX.X.X builds version X.X.X; a push to main builds "dev"
       - name: Build Resource Packs
         run: python scripts/build.py
+        env:
+          PACK_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
 
       - name: Generate SHA1 for Java Pack
         run: |
@@ -64,22 +67,11 @@ jobs:
 
       # versioned release (Runs only on tag pushes)
 
-      - name: Check if tag is Pre-release
-        if: startsWith(github.ref, 'refs/tags/')
-        id: prerelease_check
-        run: |
-          if [[ "${{ github.ref }}" == *"-"* ]]; then
-            echo "IS_PRERELEASE=true" >> $GITHUB_ENV
-          else
-            echo "IS_PRERELEASE=false" >> $GITHUB_ENV
-          fi
-
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*
-          prerelease: ${{ env.IS_PRERELEASE == 'true' }}
           generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

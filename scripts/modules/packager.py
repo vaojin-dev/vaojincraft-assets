@@ -5,7 +5,7 @@ import shutil
 def run(config, paths):
     print("--- Running Packager ---")
 
-    pack_version = config.get("pack_version", "1.0.0")
+    pack_version = config["pack_version"]
 
     dist_dir = os.path.dirname(paths["java_dist"])
 

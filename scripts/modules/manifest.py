@@ -6,8 +6,7 @@ from core.file_utils import load_json, write_json
 def run(config, paths):
     print("--- Running Manifest & Meta Injector ---")
 
-    pack_version = config.get("pack_version", "1.0.0")
-    pack_version_array = [int(v) for v in pack_version.split(".")]
+    pack_version_array = config["bedrock_version"]
 
     # bedrock manifest
     bedrock_template_path = os.path.join(paths["bedrock_templates"], "manifest.json")

@@ -1,25 +1,24 @@
-import os
 import shutil
+
+# Zips the packs and the server files into dist/. The servers' Dockerfiles download
+# VaojinCraft-Paper and VaojinCraft-Geyser and unzip them into their root folder.
 
 
 def run(config, paths):
-    print("--- Running Packager ---")
+    print("--- Zipping ---")
 
     version = config["pack_version"]
-    dist = paths["dist"]
 
-    shutil.make_archive(os.path.join(dist, f"VaojinCraft-Java-{version}"), "zip", paths["java_dist"])
-    print(f"Created: VaojinCraft-Java-{version}.zip")
+    _zip(paths.java_dist, paths.dist / f"VaojinCraft-Java-{version}.zip")
+    _zip(paths.bedrock_dist, paths.dist / f"VaojinCraft-Bedrock-{version}.mcpack")
+    _zip(paths.server_dist / "paper", paths.dist / f"VaojinCraft-Paper-{version}.zip")
+    _zip(paths.server_dist / "geyser", paths.dist / f"VaojinCraft-Geyser-{version}.zip")
 
-    bedrock = os.path.join(dist, f"VaojinCraft-Bedrock-{version}")
-    shutil.make_archive(bedrock, "zip", paths["bedrock_dist"])
-    os.replace(f"{bedrock}.zip", f"{bedrock}.mcpack")
-    print(f"Created: VaojinCraft-Bedrock-{version}.mcpack")
+    print()
 
-    # The servers' Dockerfiles download these and unzip them into their root
-    for server in ("paper", "geyser"):
-        name = f"VaojinCraft-{server.capitalize()}-{version}"
-        shutil.make_archive(os.path.join(dist, name), "zip", os.path.join(paths["server_dist"], server))
-        print(f"Created: {name}.zip")
 
-    print("Packaging completed.\n")
+def _zip(folder, target):
+    # make_archive always adds ".zip" to the name: the .mcpack is renamed after
+    archive = shutil.make_archive(str(target.with_suffix("")), "zip", folder)
+    shutil.move(archive, target)
+    print(f"Created {target.name}")

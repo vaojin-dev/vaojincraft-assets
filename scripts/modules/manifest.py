@@ -1,29 +1,26 @@
-import os
-
 from core.file_utils import load_json, write_json
+
+# Fills in the templates of Bedrock's manifest.json and Java's pack.mcmeta from config.json.
 
 
 def run(config, paths):
-    print("--- Running Manifest & Meta Injector ---")
+    print("--- Writing manifest.json and pack.mcmeta ---")
 
-    # Bedrock manifest.json
-    manifest = load_json(os.path.join(paths["bedrock_templates"], "manifest.json"))
     bedrock = config["bedrock"]
+    manifest = load_json(paths.bedrock_templates / "manifest.json")
+    manifest["header"]["uuid"] = bedrock["header_uuid"]
     manifest["header"]["version"] = config["bedrock_version"]
     manifest["header"]["min_engine_version"] = bedrock["min_engine_version"]
-    manifest["header"]["uuid"] = bedrock["header_uuid"]
-    for module in manifest.get("modules", []):
+    for module in manifest["modules"]:
         module["version"] = config["bedrock_version"]
-        if module.get("type") == "resources":
+        if module["type"] == "resources":
             module["uuid"] = bedrock["module_uuid"]
-    write_json(os.path.join(paths["bedrock_dist"], "manifest.json"), manifest)
-    print("Injected Bedrock configuration into manifest.json")
+    write_json(paths.bedrock_dist / "manifest.json", manifest)
 
-    # Java pack.mcmeta
-    mcmeta = load_json(os.path.join(paths["java_templates"], "pack.mcmeta"))
-    mcmeta["pack"]["min_format"] = config["java"]["min_format"]
-    mcmeta["pack"]["max_format"] = config["java"]["max_format"]
-    write_json(os.path.join(paths["java_dist"], "pack.mcmeta"), mcmeta)
-    print("Injected Java configuration into pack.mcmeta")
+    java = config["java"]
+    mcmeta = load_json(paths.java_templates / "pack.mcmeta")
+    mcmeta["pack"]["min_format"] = java["min_format"]
+    mcmeta["pack"]["max_format"] = java["max_format"]
+    write_json(paths.java_dist / "pack.mcmeta", mcmeta)
 
-    print("Manifest injection completed.\n")
+    print("Done.\n")

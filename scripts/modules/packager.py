@@ -5,40 +5,21 @@ import shutil
 def run(config, paths):
     print("--- Running Packager ---")
 
-    pack_version = config["pack_version"]
+    version = config["pack_version"]
+    dist = paths["dist"]
 
-    dist_dir = os.path.dirname(paths["java_dist"])
+    shutil.make_archive(os.path.join(dist, f"VaojinCraft-Java-{version}"), "zip", paths["java_dist"])
+    print(f"Created: VaojinCraft-Java-{version}.zip")
 
-    java_file_name = f"VaojinCraft-Java-{pack_version}"
-    java_archive_base = os.path.join(dist_dir, java_file_name)
-
-    print("Compressing Java pack...")
-    shutil.make_archive(java_archive_base, "zip", paths["java_dist"])
-    print(f"Created: {java_file_name}.zip")
-
-    bedrock_file_name = f"VaojinCraft-Bedrock-{pack_version}"
-    bedrock_archive_base = os.path.join(dist_dir, bedrock_file_name)
-
-    print("Compressing Bedrock pack...")
-    shutil.make_archive(bedrock_archive_base, "zip", paths["bedrock_dist"])
-
-    zip_path = f"{bedrock_archive_base}.zip"
-    mcpack_path = f"{bedrock_archive_base}.mcpack"
-
-    if os.path.exists(mcpack_path):
-        os.remove(mcpack_path)
-
-    os.rename(zip_path, mcpack_path)
-    print(f"Created: {bedrock_file_name}.mcpack")
+    bedrock = os.path.join(dist, f"VaojinCraft-Bedrock-{version}")
+    shutil.make_archive(bedrock, "zip", paths["bedrock_dist"])
+    os.replace(f"{bedrock}.zip", f"{bedrock}.mcpack")
+    print(f"Created: VaojinCraft-Bedrock-{version}.mcpack")
 
     # The servers' Dockerfiles download these and unzip them into their root
-    server_dir = paths["server_dir"]
     for server in ("paper", "geyser"):
-        source = os.path.join(server_dir, server)
-        if not os.path.isdir(source):
-            continue
-        name = f"VaojinCraft-{server.capitalize()}-{pack_version}"
-        shutil.make_archive(os.path.join(dist_dir, name), "zip", source)
+        name = f"VaojinCraft-{server.capitalize()}-{version}"
+        shutil.make_archive(os.path.join(dist, name), "zip", os.path.join(paths["server_dist"], server))
         print(f"Created: {name}.zip")
 
     print("Packaging completed.\n")

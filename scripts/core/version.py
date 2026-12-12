@@ -9,7 +9,7 @@ def resolve():
     from the tag). Without it the build is a dev build.
 
     Returns (label, bedrock_version):
-    - label goes into the file names: "1.0.6", or "dev";
+    - label goes into the file names: "X.Z.Y", or "dev";
     - bedrock_version goes into the Bedrock manifest. Bedrock clients keep a pack cached until its
       version changes, so dev builds get one from the build time ([0, YYMMDD, HHMMSS]): every
       build is a new version.
@@ -19,5 +19,5 @@ def resolve():
         now = datetime.now(timezone.utc)
         return "dev", [0, int(now.strftime("%y%m%d")), int(now.strftime("%H%M%S"))]
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-        raise ValueError(f"PACK_VERSION must look like 1.0.6, got '{version}'")
+        raise ValueError(f"PACK_VERSION must look like X.Z.Y, got '{version}'")
     return version, [int(part) for part in version.split(".")]

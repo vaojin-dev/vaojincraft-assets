@@ -16,20 +16,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10
         with:
-          python-version: "3.11"
-          cache: "pip"
-
-      - name: Install Python dependencies
-        run: pip install -r requirements.txt
+          enable-cache: true
+          cache-dependency-glob: scripts/build.py
 
       # A tag vX.X.X builds version X.X.X; a push to main builds "dev"
       - name: Build Resource Packs
-        run: python scripts/build.py
+        run: uv run scripts/build.py
         env:
           PACK_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # for the language list, see lang_gen.py
 
       - name: Generate SHA1 for Java Pack
         run: |

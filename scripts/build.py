@@ -1,74 +1,70 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pillow==12.2.0"]
+# ///
+# Run with: uv run scripts/build.py (uv sets up Python and Pillow by itself)
 import os
-import sys
 import shutil
+import sys
+import traceback
 
-from core import config_loader, version
-from modules import dependencies, mapper, lang_gen, glyph_gen, sound_gen, manifest, packager
+from core import version
+from core.file_utils import load_json
+from modules import mapper, item_gen, lang_gen, glyph_gen, sound_gen, manifest, packager
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
 
 def main():
     print("Starting VaojinCraft Pack Build Process...\n")
 
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    os.chdir(script_dir)
-
+    dist = os.path.join(ROOT, "dist")
     paths = {
-        "commons_dir": "../commons",
-        "lang_source_dir": "../lang_source",
-        "java_templates": "../java/templates",
-        "java_exclusive": "../java/exclusive",
-        "bedrock_templates": "../bedrock/templates",
-        "bedrock_exclusive": "../bedrock/exclusive",
-        "mappings_dir": "mappings",
-        "java_dist": "../dist/java",
-        "bedrock_dist": "../dist/bedrock",
-        "server_dir": "../server"
+        "root": ROOT,
+        "commons_dir": os.path.join(ROOT, "commons"),
+        "lang_source_dir": os.path.join(ROOT, "lang_source"),
+        "java_templates": os.path.join(ROOT, "java", "templates"),
+        "java_exclusive": os.path.join(ROOT, "java", "exclusive"),
+        "bedrock_templates": os.path.join(ROOT, "bedrock", "templates"),
+        "bedrock_exclusive": os.path.join(ROOT, "bedrock", "exclusive"),
+        "mappings_dir": os.path.join(ROOT, "scripts", "mappings"),
+        "items_file": os.path.join(ROOT, "items.json"),
+        "server_dir": os.path.join(ROOT, "server"),
+        "dist": dist,
+        "java_dist": os.path.join(dist, "java"),
+        "bedrock_dist": os.path.join(dist, "bedrock"),
+        # The server files, ready to zip (and used as they are by the plugin's test server)
+        "server_dist": os.path.join(dist, "server"),
     }
 
-    config_path = "../config.json"
     try:
-        config = config_loader.load(config_path)
-    except FileNotFoundError as e:
-        print(e)
-        sys.exit(1)
-
-    try:
+        config = load_json(os.path.join(ROOT, "config.json"))
         config["pack_version"], config["bedrock_version"] = version.resolve()
-    except ValueError as e:
-        print(e)
-        sys.exit(1)
-    print(f"Pack version: {config['pack_version']} (Bedrock {config['bedrock_version']})\n")
+        print(f"Pack version: {config['pack_version']} (Bedrock {config['bedrock_version']})\n")
 
-    dist_dir = "../dist"
-    print("Cleaning up old distribution folder...")
-    shutil.rmtree(dist_dir, ignore_errors=True)
-    os.makedirs(paths["java_dist"], exist_ok=True)
-    os.makedirs(paths["bedrock_dist"], exist_ok=True)
-    print("Cleanup completed.\n")
-
-    try:
-        dependencies.run(config, paths)
+        print("Cleaning up old distribution folder...")
+        shutil.rmtree(dist, ignore_errors=True)
+        os.makedirs(paths["java_dist"])
+        os.makedirs(paths["bedrock_dist"])
+        print("Cleanup completed.\n")
 
         mapper.run(config, paths)
-        
+        item_gen.run(config, paths)
         lang_gen.run(config, paths)
-        
         glyph_gen.run(config, paths)
-
         sound_gen.run(config, paths)
-        
         manifest.run(config, paths)
-        
         packager.run(config, paths)
-
-        print("=========================================")
-        print("Build completed successfully!")
-        print("Packages are ready in the /dist directory.")
-        print("=========================================")
-
     except Exception as e:
-        print(f"\nCRITICAL ERROR: Build failed during pipeline execution.")
-        print(f"Details: {e}")
+        traceback.print_exc()
+        print(f"\nBUILD FAILED: {e}")
         sys.exit(1)
+
+    print("=========================================")
+    print("Build completed successfully!")
+    print("Packages are ready in the /dist directory.")
+    print("=========================================")
+
 
 if __name__ == "__main__":
     main()

@@ -13,13 +13,10 @@ def run(config, paths):
     source_assets_dir = os.path.join(paths["commons_dir"], "assets")
     output_dir = os.path.join(paths["bedrock_dist"], "font")
 
-    try:
-        data = load_json(json_path)
-    except FileNotFoundError:
-        print(
-            f"Warning: Java font config not found at {json_path}. Skipping glyph generation."
-        )
+    if not os.path.exists(json_path):
+        print("No custom Java font: nothing to do.\n")
         return
+    data = load_json(json_path)
 
     glyph_sheets = {}
 
@@ -39,6 +36,8 @@ def run(config, paths):
         for char_string in provider.get("chars", []):
             for char in char_string:
                 unicode_val = ord(char)
+                if unicode_val > 0xFFFF:
+                    raise ValueError(f"glyph U+{unicode_val:X}: Bedrock glyph sheets only cover U+0000 to U+FFFF")
                 hex_str = f"{unicode_val:04X}"
                 
                 prefix = hex_str[:2]
@@ -66,23 +65,19 @@ def run(config, paths):
 
         for item in items:
             if not os.path.exists(item["path"]):
-                print(f"Warning: Texture file missing -> {item['path']}")
-                continue
+                raise FileNotFoundError(f"glyph U+{item['char_hex']}: texture missing at {item['path']}")
 
-            try:
-                sprite = Image.open(item["path"]).convert("RGBA")
-                row = item["position"] // grid_columns
-                col = item["position"] % grid_columns
+            sprite = Image.open(item["path"]).convert("RGBA")
+            row = item["position"] // grid_columns
+            col = item["position"] % grid_columns
 
-                if sprite.width > cell_size or sprite.height > cell_size:
-                    sprite.thumbnail((cell_size, cell_size), Image.Resampling.LANCZOS)
+            if sprite.width > cell_size or sprite.height > cell_size:
+                sprite.thumbnail((cell_size, cell_size), Image.Resampling.LANCZOS)
 
-                offset_x = (col * cell_size) + (cell_size - sprite.width) // 2
-                offset_y = (row * cell_size) + (cell_size - sprite.height) // 2
+            offset_x = (col * cell_size) + (cell_size - sprite.width) // 2
+            offset_y = (row * cell_size) + (cell_size - sprite.height) // 2
 
-                sheet_img.paste(sprite, (offset_x, offset_y), sprite)
-            except Exception as e:
-                print(f"Error processing {item['path']}: {e}")
+            sheet_img.paste(sprite, (offset_x, offset_y), sprite)
 
         output_file = os.path.join(output_dir, f"glyph_{prefix}.png")
         sheet_img.save(output_file)

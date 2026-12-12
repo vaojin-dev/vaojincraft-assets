@@ -1,96 +1,70 @@
 import os
 import shutil
 
-from core.file_utils import ensure_dir, load_json
+from core.file_utils import ensure_dir, is_excluded, load_json
 
 
 def _load_all_mappings(mappings_dir):
-    combined_mapping = {"files": {}, "directories": {}}
-
-    if not os.path.exists(mappings_dir):
-        print(f"Warning: Mappings directory not found at {mappings_dir}.")
-        return combined_mapping
-
-    for filename in os.listdir(mappings_dir):
+    combined = {"files": {}, "directories": {}}
+    for filename in sorted(os.listdir(mappings_dir)):
         if filename.endswith(".json"):
-            filepath = os.path.join(mappings_dir, filename)
-            data = load_json(filepath)
-            combined_mapping["files"].update(data.get("files", {}))
-            combined_mapping["directories"].update(data.get("directories", {}))
-
-    return combined_mapping
+            data = load_json(os.path.join(mappings_dir, filename))
+            combined["files"].update(data.get("files", {}))
+            combined["directories"].update(data.get("directories", {}))
+    return combined
 
 
-def _is_excluded(filename, excludes_list):
-    for ext in excludes_list:
-        if filename.endswith(ext):
-            return True
-    return False
-
-
-def _resolve_bedrock_path(source_rel_path, mapping_config):
-    files_mapping = mapping_config.get("files", {})
-    if source_rel_path in files_mapping:
-        return files_mapping[source_rel_path]
-
-    dirs_mapping = mapping_config.get("directories", {})
-    for source_dir, target_dir in dirs_mapping.items():
-        source_dir_normalized = source_dir.replace("\\", "/")
-        if source_rel_path.startswith(source_dir_normalized):
-            return source_rel_path.replace(source_dir_normalized, target_dir, 1)
-
+def _resolve_bedrock_path(rel_path, mappings):
+    if rel_path in mappings["files"]:
+        return mappings["files"][rel_path]
+    for source_dir, target_dir in mappings["directories"].items():
+        if rel_path.startswith(source_dir):
+            return target_dir + rel_path[len(source_dir):]
     return None
 
 
-def _copy_exclusive_files(exclusive_dir, target_dir, platform_name):
-    if os.path.exists(exclusive_dir):
-        # dirs_exist_ok=True allows merging into an existing directory
-        shutil.copytree(exclusive_dir, target_dir, dirs_exist_ok=True)
-        print(f"Copied {platform_name} exclusive files.")
-    else:
-        print(
-            f"Notice: No exclusive folder found for {platform_name} at {exclusive_dir}"
-        )
+def _copy(source, target, what):
+    """Copies a file, refusing to overwrite one already there: the same file in two places is a mistake."""
+    if os.path.exists(target):
+        raise FileExistsError(f"{what}: {target} would be overwritten, the file is in two places")
+    ensure_dir(os.path.dirname(target))
+    shutil.copy2(source, target)
 
 
 def run(config, paths):
     print("--- Running Static Assets Mapper ---")
 
-    _copy_exclusive_files(paths["java_exclusive"], paths["java_dist"], "Java")
-    _copy_exclusive_files(paths["bedrock_exclusive"], paths["bedrock_dist"], "Bedrock")
-
-    commons_dir = paths["commons_dir"]
-    java_dist = paths["java_dist"]
-    bedrock_dist = paths["bedrock_dist"]
-    mappings_dir = paths["mappings_dir"]
-
     excludes = config.get("global_excludes", [])
-    mappings = _load_all_mappings(mappings_dir)
+    mappings = _load_all_mappings(paths["mappings_dir"])
+
+    for platform, source, target in (
+        ("Java", paths["java_exclusive"], paths["java_dist"]),
+        ("Bedrock", paths["bedrock_exclusive"], paths["bedrock_dist"]),
+    ):
+        if os.path.isdir(source):
+            shutil.copytree(source, target, dirs_exist_ok=True)
+            print(f"Copied {platform} exclusive files.")
+
+    # Server files: copied as they are, the item generator adds the Geyser mappings
+    shutil.copytree(paths["server_dir"], paths["server_dist"], ignore=shutil.ignore_patterns(".gitkeep"))
+    print("Copied server files.")
 
     java_copied = 0
     bedrock_copied = 0
-
-    print("Mapping shared assets from commons...")
+    commons_dir = paths["commons_dir"]
     for root, _, files in os.walk(commons_dir):
         for file in files:
-            if _is_excluded(file, excludes):
+            if is_excluded(file, excludes):
                 continue
+            source = os.path.join(root, file)
+            rel_path = os.path.relpath(source, commons_dir).replace("\\", "/")
 
-            absolute_source_path = os.path.join(root, file)
-            rel_path = os.path.relpath(absolute_source_path, commons_dir).replace(
-                "\\", "/"
-            )
-
-            java_target_path = os.path.join(java_dist, rel_path)
-            ensure_dir(os.path.dirname(java_target_path))
-            shutil.copy2(absolute_source_path, java_target_path)
+            _copy(source, os.path.join(paths["java_dist"], rel_path), "commons -> Java")
             java_copied += 1
 
             bedrock_rel_path = _resolve_bedrock_path(rel_path, mappings)
             if bedrock_rel_path:
-                bedrock_target_path = os.path.join(bedrock_dist, bedrock_rel_path)
-                ensure_dir(os.path.dirname(bedrock_target_path))
-                shutil.copy2(absolute_source_path, bedrock_target_path)
+                _copy(source, os.path.join(paths["bedrock_dist"], bedrock_rel_path), "commons -> Bedrock")
                 bedrock_copied += 1
 
     print(f"Mapped {java_copied} shared files to Java.")

@@ -1,0 +1,8 @@
+{
+    "xmas2025/snowman_globe": { "max_stack": 1 },
+    "xmas2026/olive": {},
+    "xmas2026/candy": {},
+    "xmas2026/olive_cane": { "max_stack": 1 },
+    "xmas2026/sticky_olive_cane": { "max_stack": 1 },
+    "xmas2026/olive_seed": { "base": "wheat_seeds" }
+}

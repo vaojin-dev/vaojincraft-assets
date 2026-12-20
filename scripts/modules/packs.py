@@ -11,6 +11,10 @@ from core.file_utils import download, load_json, write_json
 #
 # A Java pack is a direct link: players download it from there. A Bedrock pack is a direct link, or
 # the name of a folder in bedrock/packs, which is zipped next to Geyser's packs.json.
+#
+# Our own Java pack goes first in Paper's list, without dates: always on.
+
+RELEASES = "https://github.com/vaojin-dev/vaojincraft-assets/releases/download"
 
 
 def run(config, paths):
@@ -30,6 +34,16 @@ def run(config, paths):
     write_json(paths.server_dist / "paper" / "plugins" / "VaojinCraft" / "packs.json", java)
     write_json(geyser_folder / "packs.json", bedrock)
     print()
+
+
+def add_main(config, paths, java_pack):
+    """Our Java pack, as players will download it from the release. A dev build has no release."""
+    version = config["pack_version"]
+    if version == "dev":
+        return
+    file = {"url": f"{RELEASES}/v{version}/{java_pack.name}", "sha1": hashlib.sha1(java_pack.read_bytes()).hexdigest()}
+    packs = paths.server_dist / "paper" / "plugins" / "VaojinCraft" / "packs.json"
+    write_json(packs, {"main": {"name": "VaojinCraft", "files": [file]}} | load_json(packs))
 
 
 def _check_dates(pack_id, pack):

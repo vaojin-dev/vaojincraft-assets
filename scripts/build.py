@@ -10,10 +10,10 @@ import traceback
 from core import version
 from core.file_utils import load_json
 from core.paths import Paths
-from modules import mapper, item_gen, lang_gen, glyph_gen, sound_gen, manifest, packager
+from modules import mapper, item_gen, lang_gen, glyph_gen, sound_gen, manifest, dependencies, packs, packager
 
 # In this order: later steps add to what the earlier ones copied
-STEPS = [mapper, item_gen, lang_gen, glyph_gen, sound_gen, manifest, packager]
+STEPS = [mapper, item_gen, lang_gen, glyph_gen, sound_gen, manifest, dependencies, packs, packager]
 
 
 def main():

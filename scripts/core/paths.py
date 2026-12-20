@@ -13,9 +13,11 @@ class Paths:
         self.java_templates = root / "java" / "templates"
         self.bedrock_exclusive = root / "bedrock" / "exclusive"
         self.bedrock_templates = root / "bedrock" / "templates"
+        self.bedrock_packs = root / "bedrock" / "packs"
         self.lang_source = root / "lang_source"
         self.server = root / "server"
         self.items = root / "items.json"
+        self.packs = root / "packs.json"
         self.config = root / "config.json"
         self.java_to_bedrock = root / "scripts" / "mappings" / "java_to_bedrock.json"
 

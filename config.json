@@ -18,5 +18,9 @@
         "assets_version": "v1.26.60.5",
         "header_uuid": "a503c248-00be-4f1a-bebb-1dd5940d522c",
         "module_uuid": "f446a9f9-568e-4d61-a1ce-02c1216e5af6"
+    },
+    "dependencies": {
+        "java": [],
+        "bedrock": []
     }
 }

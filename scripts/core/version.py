@@ -11,15 +11,15 @@ def resolve():
     Returns (name, bedrock_version):
     - name goes into the file names: "X.Z.Y", or "dev";
     - bedrock_version goes into the Bedrock manifest. Bedrock clients keep a pack cached until its
-      version changes, so a dev build uses the build time, [0, YYMMDD, HHMMSS]: every build is new.
+      version changes, so a dev build uses the build time, [0, days since 1970, seconds of the day / 2]:
+      every build is new, and each number stays under 65536, the most Bedrock seems to accept.
     """
     version = os.environ.get("PACK_VERSION", "").strip().removeprefix("v")
 
     if not version:
         now = datetime.now(timezone.utc)
-        date = int(now.strftime("%y%m%d"))
-        time = int(now.strftime("%H%M%S"))
-        return "dev", [0, date, time]
+        days, seconds = divmod(int(now.timestamp()), 24 * 60 * 60)
+        return "dev", [0, days, seconds // 2]
 
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise ValueError(f"PACK_VERSION must look like X.Z.Y, got '{version}'")

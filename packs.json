@@ -1,7 +1,7 @@
 {
     "winter": {
         "name": "Winter",
-        "enabled": true,
+        "enabled": false,
         "java": [
             "https://cdn.modrinth.com/data/4he19j3A/versions/noqaGJTQ/Y%27all%2C%20It%27s%20Winter%21%20-%20v3.1.0.zip"
         ],

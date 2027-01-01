@@ -13,7 +13,7 @@ def run(config, paths):
 
     java_pack = paths.dist / f"VaojinCraft-Java-{version}.zip"
     _zip(paths.java_dist, java_pack)
-    packs.add_main(config, paths, java_pack)  # before the Paper zip, which has packs.json in it
+    packs.add_main(config, paths, java_pack)  # before the Paper zip, which has main-pack.json in it
     _zip(paths.bedrock_dist, paths.dist / f"VaojinCraft-Bedrock-{version}.mcpack")
     _zip(paths.server_dist / "paper", paths.dist / f"VaojinCraft-Paper-{version}.zip")
     _zip(paths.server_dist / "geyser", paths.dist / f"VaojinCraft-Geyser-{version}.zip")
